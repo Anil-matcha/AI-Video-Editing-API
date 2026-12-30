@@ -20,6 +20,7 @@ Use the endpoint that matches the task and input media. The routes below are ena
 |---|---|---|
 | `runway-aleph-v2v` | Aleph Video to Video | `Video to Video` |
 | `seedance-2.5-video-edit` | Video Edit | `Video to Video` |
+| `vidu-q4-video-edit` | Vidu Q4 Video Reference Edit | `Video to Video` |
 
 ## Quick start
 
@@ -50,6 +51,36 @@ curl "https://api.muapi.ai/api/v1/predictions/$REQUEST_ID/result" \
 ```
 
 Poll until the task status is `completed` or `failed`. Read the response’s output URLs on completion; download outputs you need to retain, since provider-hosted URLs may expire.
+
+## Vidu Q4 Video Reference Edit
+
+Carry the motion and camera movement of reference videos over to your own subjects. The endpoint generates a new 4–15 second clip from 1–3 videos and 1–9 images, with an optional prompt and audio. [Try it in the playground](https://muapi.ai/playground/vidu-q4-video-edit).
+
+```bash
+curl -X POST https://api.muapi.ai/api/v1/vidu-q4-video-edit \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: $MUAPI_API_KEY" \
+  -d '{
+    "prompt": "Make the paper boat in image 1 follow the motion in video 1.",
+    "videos_list": ["https://example.com/replace-with-your-motion.mp4"],
+    "images_list": ["https://example.com/replace-with-your-reference.png"],
+    "resolution": "720p",
+    "duration": 5,
+    "audio": true
+  }'
+```
+
+| Field | Requirement | Notes |
+|---|---|---|
+| `videos_list` | Required | 1–3 MP4 or MOV clips, 2–15 seconds each, up to 50 MB, 15 seconds combined. |
+| `images_list` | Required | 1–9 JPG, PNG, WebP or HEIC images, up to 30 MB each. |
+| `audios_list` | Optional | Up to 3 WAV or MP3 clips, 2–15 seconds each, up to 15 MB, 15 seconds combined. |
+| `prompt` | Optional | Up to 7000 characters. Refer to inputs by order. |
+| `resolution` | Optional | `540p`, `720p` (default), `1080p`, `2k`, `4k`. |
+| `duration` | Optional | 4–15 seconds, default 5. |
+| `audio` | Optional | Generate sound, default `true`. |
+
+Images, videos and audio clips can total at most 12. Price per output second: $0.045 (540p), $0.08 (720p and 1080p), $0.16 (2K), $0.32 (4K). Reference files are not billed separately.
 
 ## Choosing an endpoint
 
